@@ -21,13 +21,12 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platforms;android-36,build-tools;36.0.0,cmake;3.22.1,ndk;26.2.11394342
 
       - name: Accept Android licenses
         run: yes | sdkmanager --licenses
 
-      - name: Install Android tools
-        run: |
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1" "ndk;26.2.11394342"
 
       - name: Build APK
         run: |
