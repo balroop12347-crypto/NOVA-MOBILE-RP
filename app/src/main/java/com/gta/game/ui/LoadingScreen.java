@@ -1,6 +1,9 @@
 package com.gta.game.ui;
 
 import android.app.Activity;
+import android.animation.AnimatorSet;
+import android.animation.ObjectAnimator;
+import android.widget.ImageView;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -17,6 +20,7 @@ public class LoadingScreen {
     private Activity activity;
     private ConstraintLayout mainLayout;
     private ProgressBar progressBar;
+    private ImageView backgroundImage;
 
     private Handler handler;
     private Runnable progressRunnable;
@@ -40,6 +44,18 @@ public class LoadingScreen {
 
     private void initializeViews() {
         progressBar = mainLayout.findViewById(R.id.progressBar2);
+        backgroundImage = mainLayout.findViewById(R.id.imageView3);
+
+        ObjectAnimator zoomX = ObjectAnimator.ofFloat(backgroundImage, View.SCALE_X, 1f, 1.10f);
+        ObjectAnimator zoomY = ObjectAnimator.ofFloat(backgroundImage, View.SCALE_Y, 1f, 1.10f);
+        AnimatorSet zoom = new AnimatorSet();
+        zoom.playTogether(zoomX, zoomY);
+        zoom.setDuration(4000);
+        zoomX.setRepeatCount(ObjectAnimator.INFINITE);
+        zoomY.setRepeatCount(ObjectAnimator.INFINITE);
+        zoomX.setRepeatMode(ObjectAnimator.REVERSE);
+        zoomY.setRepeatMode(ObjectAnimator.REVERSE);
+        zoom.start();
         handler = new Handler(Looper.getMainLooper());
     }
 
