@@ -1,15 +1,11 @@
 package com.gta.game.ui;
 
 import android.app.Activity;
-import android.animation.AnimatorSet;
-import android.animation.ObjectAnimator;
-import android.widget.ImageView;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
-import android.widget.ProgressBar;
 
 import androidx.constraintlayout.widget.ConstraintLayout;
 
@@ -19,65 +15,37 @@ public class LoadingScreen {
 
     private Activity activity;
     private ConstraintLayout mainLayout;
-    private ProgressBar progressBar;
-    private ImageView backgroundImage;
-
     private Handler handler;
-    private Runnable progressRunnable;
-    private int progress = 0;
-    private static final int TOTAL_DURATION = 10000;
-    private static final int UPDATE_INTERVAL = 40;
+    private Runnable loadingRunnable;
 
     public LoadingScreen(Activity activity) {
         this.activity = activity;
 
         mainLayout = (ConstraintLayout) activity.getLayoutInflater()
                 .inflate(R.layout.loadingscreen, null);
+
         activity.addContentView(mainLayout,
                 new ConstraintLayout.LayoutParams(
                         ConstraintLayout.LayoutParams.MATCH_PARENT,
                         ConstraintLayout.LayoutParams.MATCH_PARENT));
 
-        initializeViews();
-        startProgressAnimation();
-    }
-
-    private void initializeViews() {
-        progressBar = mainLayout.findViewById(R.id.progressBar2);
-        backgroundImage = mainLayout.findViewById(R.id.imageView3);
-
-        ObjectAnimator zoomX = ObjectAnimator.ofFloat(backgroundImage, View.SCALE_X, 1f, 1.10f);
-        ObjectAnimator zoomY = ObjectAnimator.ofFloat(backgroundImage, View.SCALE_Y, 1f, 1.10f);
-        AnimatorSet zoom = new AnimatorSet();
-        zoom.playTogether(zoomX, zoomY);
-        zoom.setDuration(4000);
-        zoomX.setRepeatCount(ObjectAnimator.INFINITE);
-        zoomY.setRepeatCount(ObjectAnimator.INFINITE);
-        zoomX.setRepeatMode(ObjectAnimator.REVERSE);
-        zoomY.setRepeatMode(ObjectAnimator.REVERSE);
-        zoom.start();
         handler = new Handler(Looper.getMainLooper());
+        startLoadingTimer();
     }
 
-    private void startProgressAnimation() {
-        progressRunnable = new Runnable() {
-            @Override
-            public void run() {
-                if (progress < 100) {
-                    progress++;
-                    progressBar.setProgress(progress);
-                    handler.postDelayed(this, UPDATE_INTERVAL);
-                } else {
-                    onLoadingComplete();
-                }
-            }
-        };
+    private void startLoadingTimer() {
+        if (loadingRunnable != null) {
+            handler.removeCallbacks(loadingRunnable);
+        }
 
-        handler.postDelayed(progressRunnable, 500);
+        loadingRunnable = this::onLoadingComplete;
+        handler.postDelayed(loadingRunnable, 10000);
     }
 
     private void onLoadingComplete() {
-        Animation fadeOut = AnimationUtils.loadAnimation(activity, R.anim.fade_out);
+        Animation fadeOut = AnimationUtils.loadAnimation(
+                activity, R.anim.fade_out);
+
         mainLayout.startAnimation(fadeOut);
 
         fadeOut.setAnimationListener(new Animation.AnimationListener() {
@@ -95,8 +63,8 @@ public class LoadingScreen {
     }
 
     public void hide() {
-        if (handler != null && progressRunnable != null) {
-            handler.removeCallbacks(progressRunnable);
+        if (handler != null && loadingRunnable != null) {
+            handler.removeCallbacks(loadingRunnable);
         }
 
         if (mainLayout != null) {
@@ -106,16 +74,15 @@ public class LoadingScreen {
 
     public void show() {
         if (mainLayout != null) {
+            mainLayout.clearAnimation();
             mainLayout.setVisibility(View.VISIBLE);
-            progress = 0;
-            progressBar.setProgress(0);
-            startProgressAnimation();
+            startLoadingTimer();
         }
     }
 
     public void destroy() {
         hide();
         handler = null;
-        progressRunnable = null;
+        loadingRunnable = null;
     }
 }
